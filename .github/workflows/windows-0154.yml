@@ -51,6 +51,9 @@ jobs:
           })().catch(e=>{console.error(e);process.exitCode=1});
           '@ | node
           if ($LASTEXITCODE) {throw 'private setup'}
-          .\bin\code.cmd @opts --disable-workspace-trust --skip-welcome --skip-release-notes --disable-gpu "--extensionDevelopmentPath=$editor" "--extensionTestsPath=$editor\test.js" 'C:\ld\demo folder'
+          $params=$opts + @('--disable-workspace-trust','--skip-welcome','--skip-release-notes','--disable-gpu',"--extensionDevelopmentPath=$editor","--extensionTestsPath=$editor\test.js",'"C:\ld\demo folder"')
+          $p=Start-Process .\Code.exe -ArgumentList $params -PassThru -RedirectStandardOutput editor-out.txt -RedirectStandardError editor-err.txt
+          if (!$p.WaitForExit(175000)) {throw 'Code timeout'}
+          Get-Content editor-out.txt,editor-err.txt | Select-Object -Last 40
           if (!(Test-Path $env:LUDAS_RESULT)) {throw 'Editor tests failed'}
           'VS Code extension host: completion and run OK'
