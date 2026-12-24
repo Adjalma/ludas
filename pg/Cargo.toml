@@ -1,0 +1,15 @@
+[package]
+name = "sentinela-pg"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+postgres = "0.19"
+
+[lints.rust]
+warnings = "deny"
+unsafe_code = "forbid"

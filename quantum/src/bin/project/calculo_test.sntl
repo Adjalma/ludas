@@ -1,0 +1,7 @@
+import calculo;
+
+func main() {
+    assert_eq(calculo::total(200.0, 15.0), 170.0);
+    assert_eq(calculo::total(80.0, 100.0), 0.0);
+    assert_eq(calculo::total(50.0, 0.0), 50.0);
+}

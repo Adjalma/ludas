@@ -1,0 +1,38 @@
+[package]
+default-run = "ludas"
+publish = false
+name = "sentinela-quantum"
+version = "1.0.0-preview.1"
+edition = "2021"
+description = "Biblioteca quântica para a linguagem LUDAS"
+license = "MIT OR Apache-2.0"
+keywords = ["quantum", "computing", "programming-language", "quantum-algorithms"]
+categories = ["science", "algorithms", "simulation"]
+
+[dependencies]
+sha2 = "0.10"
+serde.workspace = true
+serde_json.workspace = true
+tempfile = "3"
+num-complex.workspace = true
+rand.workspace = true
+
+[[bin]]
+name = "sentinela-quantum-cli"
+path = "src/bin/cli.rs"
+
+[[bin]]
+name = "sentinela"
+path = "src/bin/sentinela.rs"
+
+[[bin]]
+name = "ludas"
+path = "src/bin/ludas.rs"
+
+[[bin]]
+name = "prumo"
+path = "src/bin/prumo.rs"
+
+[lints.rust]
+warnings = "deny"
+unsafe_code = "forbid"

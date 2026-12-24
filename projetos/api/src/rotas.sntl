@@ -1,0 +1,43 @@
+func identidade(n: int) -> int {
+    return n;
+}
+
+func somar(req: request) -> result<int> {
+    body_only(req, ["valores"])?;
+    let valores = body_ints(req, "valores")?;
+    return parallel_map_sum(valores, identidade);
+}
+
+pub func atender(req: request) -> response {
+    if path(req) == "/saude" {
+        if method(req) != "GET" {
+            return response(405, json("erro", "Use GET"));
+        }
+        return response(200, json("servico", "LUDAS", "ativo", true));
+    }
+    if path(req) == "/soma" {
+        if method(req) != "POST" {
+            return response(405, json("erro", "Use POST"));
+        }
+        if let ok(total) = somar(req) {
+            return response(200, json("total", total));
+        }
+        return response(422, json("erro", "Informe apenas valores inteiros com soma dentro de Int64"));
+    }
+    if path(req) == "/desconto" {
+        if method(req) != "POST" {
+            return response(405, json("erro", "Use POST"));
+        }
+        if !has_number(req, "preco") || !has_number(req, "percentual") {
+            return response(422, json("erro", "Informe preco e percentual numéricos"));
+        }
+        let preco = number(req, "preco");
+        let taxa = number(req, "percentual");
+        if preco < 0.0 || taxa < 0.0 || taxa > 100.0 {
+            return response(422, json("erro", "Preço ou percentual fora do intervalo"));
+        }
+        let total = preco * ((100.0 - taxa) / 100.0);
+        return response(200, json("total", total, "economia", preco - total));
+    }
+    return response(404, json("erro", "Rota desconhecida"));
+}

@@ -1,0 +1,7 @@
+import calculo;
+
+func main() {
+    let preco = arg_float(0, 200.0);
+    let desconto = arg_float(1, 15.0);
+    print(calculo::total(preco, desconto));
+}

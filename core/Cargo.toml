@@ -1,0 +1,27 @@
+[package]
+name = "sentinela-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Núcleo da biblioteca quântica para a linguagem Sentinela"
+keywords = ["quantum", "computing", "core", "primitives"]
+categories = ["science", "algorithms", "simulation"]
+
+[dependencies]
+num-complex.workspace = true
+nalgebra.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+time.workspace = true
+num_cpus = "1"
+dashmap.workspace = true
+rayon.workspace = true
+uuid.workspace = true
+
+[lints.rust]
+warnings = "deny"
+unsafe_code = "forbid"

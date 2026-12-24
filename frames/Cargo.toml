@@ -1,0 +1,26 @@
+[package]
+name = "sentinela-frames"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+arrow-array = "60.2"
+arrow-schema = "60.2"
+arrow-select = "60.2"
+arrow-csv = "60.2"
+parquet = {version = "60.2", default-features = false, features = ["arrow", "snap", "zstd"] }
+tempfile = "3"
+sha2 = "0.10"
+serde_json = "1"
+arrow-ord = "60.2"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs"] }
+
+[lints.rust]
+warnings = "deny"
+unsafe_code = "forbid"

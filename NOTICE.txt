@@ -1,0 +1,7 @@
+Núcleo da linguagem de programação
+Copyright (c) 2025–2026 Adjalma
+
+Aviso referente às partes originais identificadas no inventário do núcleo.
+Cada destinatário pode escolher MIT ou Apache-2.0 para essas partes.
+Os componentes de terceiros mantêm seus avisos, titulares e condições.
+Este aviso não concede direitos sobre o nome ou o logotipo.

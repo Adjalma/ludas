@@ -1,0 +1,16 @@
+import rotas;
+
+func main() {
+    let pedido = mock_request("POST", "/desconto", json("preco", 200, "percentual", 15));
+    let resultado = rotas::atender(pedido);
+    assert_eq(status(resultado), 200);
+    assert_eq(response_number(resultado, "total"), 170.0);
+    assert_eq(response_number(resultado, "economia"), 30.0);
+    assert_eq(status(rotas::atender(mock_request("GET", "/saude", json()))), 200);
+    assert_eq(status(rotas::atender(mock_request("GET", "/ausente", json()))), 404);
+    assert_eq(status(rotas::atender(mock_request("GET", "/desconto", json()))), 405);
+    assert_eq(status(rotas::atender(mock_request("POST", "/desconto", json()))), 422);
+    let soma = rotas::atender(mock_request("POST", "/soma", json("valores", list(1200, -200, 50))));
+    assert_eq(status(soma), 200);
+    assert_eq(response_number(soma, "total"), 1050.0);
+}

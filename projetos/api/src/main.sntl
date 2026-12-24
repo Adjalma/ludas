@@ -1,0 +1,5 @@
+import rotas;
+
+func main() {
+    serve(5050, rotas::atender);
+}

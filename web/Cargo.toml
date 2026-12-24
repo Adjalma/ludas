@@ -1,0 +1,23 @@
+[package]
+name = "sentinela-web"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+libc = "0.2"
+hyper = { version = "0.14.32", features = ["http1", "server", "tcp", "runtime"] }
+tokio = { version = "1", features = ["rt-multi-thread", "time", "signal", "sync", "macros"] }
+serde_json = "1"
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
+base64 = "0.23"
+sentinela-pg = { path = "../pg", optional = true }
+
+[lints.rust]
+warnings = "deny"
+unsafe_code = "forbid"

@@ -1,0 +1,6 @@
+// Exemplo didático com percentuais.
+pub func total(preco: float, desconto: float) -> float {
+    assert(preco >= 0.0);
+    assert(desconto >= 0.0 && desconto <= 100.0);
+    return preco * (100.0 - desconto) / 100.0;
+}
