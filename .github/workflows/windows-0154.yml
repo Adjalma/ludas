@@ -57,3 +57,5 @@ jobs:
           Get-Content editor-out.txt,editor-err.txt | Select-Object -Last 40
           if (!(Test-Path $env:LUDAS_RESULT)) {throw 'Editor tests failed'}
           'VS Code extension host: completion and run OK'
+          node "$editor\installer-test.js"
+          if ($LASTEXITCODE) {throw 'Signature gate'}
