@@ -1,0 +1,7 @@
+{
+  "name": "ludas-editor-test",
+  "publisher": "ludas-local",
+  "version": "0.0.1",
+  "private": true,
+  "engines": { "vscode": "^1.90.0" }
+}

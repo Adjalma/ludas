@@ -1,0 +1,56 @@
+name: VS Code Windows 0.15.4
+on:
+  push:
+    branches: [preview/windows-0154]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install exact preview and test private toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $file=(Resolve-Path .github/editor/ludas-0.15.4.vsix).Path
+          if ((Get-FileHash $file).Hash -ne '431e063a11eab5bd2726d8ba4d7a4517f8ccf39cf500b3eff411c15b738b02ba') {throw 'Hash'}
+          $editor=(Resolve-Path .github/editor).Path
+          mkdir C:\ld | Out-Null
+          cd C:\ld
+          curl.exe -q -fsSL --retry 2 https://update.code.visualstudio.com/latest/win32-x64-archive/stable -o code.zip
+          tar -xf code.zip
+          if ((Get-AuthenticodeSignature .\Code.exe).Status -ne 'Valid') { throw 'VS Code signature' }
+          $opts=@('--user-data-dir=C:\ld\profile','--extensions-dir=C:\ld\extensions')
+          .\bin\code.cmd @opts --version
+          .\bin\code.cmd @opts --install-extension $file
+          if ($LASTEXITCODE) {throw 'Installation'}
+          $ext=(Get-ChildItem extensions -Directory -Filter 'ludas.ludas-0.15.4*')[0].FullName
+          $env:LD_EXT=$ext
+          $env:LUDAS_RESULT='C:\ld\success.txt'
+          mkdir 'demo folder' | Out-Null
+          'func main() { print(6 * 7); }' | Set-Content 'demo folder/main.ludas'
+          @'
+          const path=require('path'), fs=require('fs'), cp=require('child_process');
+          const dir=process.env.LD_EXT;
+          const root=path.resolve('profile/User/globalStorage/ludas.ludas');
+          const native=require(dir+'/native.js');
+          const win=require(dir+'/windows.js');
+          (async()=>{
+            const folder=await native.install(root,dir,require(dir+'/package.json').ludasSourceHash,false);
+            const rustc=path.join(folder,'tools/bin/rustc.exe');
+            if(!await win.probe(folder,rustc))throw Error('linker');
+            const env={...process.env,RUSTC:rustc};
+            env.Path=path.dirname(rustc)+';'+env.Path;
+            const out=cp.execFileSync(path.join(folder,'ludas.exe'),['run','main.ludas'],{env,cwd:'demo folder',encoding:'utf8'});
+            console.log('private Rust, link.exe and SDK:',out);
+            if(out.trim()!=='42')throw Error('output');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          '@ | node
+          if ($LASTEXITCODE) {throw 'private setup'}
+          .\bin\code.cmd @opts --disable-workspace-trust --skip-welcome --skip-release-notes --disable-gpu "--extensionDevelopmentPath=$editor" "--extensionTestsPath=$editor\test.js" 'C:\ld\demo folder'
+          if (!(Test-Path $env:LUDAS_RESULT)) {throw 'Editor tests failed'}
+          'VS Code extension host: completion and run OK'
