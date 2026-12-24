@@ -204,7 +204,7 @@ fn native(
     };
     let generated = retained.as_ref().unwrap_or(&tmp).path();
     let src = generated.join("program.rs");
-    let exe = tmp.path().join("program");
+    let exe = tmp.path().join(format!("program{}", std::env::consts::EXE_SUFFIX));
     let project = sentinela_quantum::compiler::native::project::Project::prepare(
         Path::new(path),
         source,

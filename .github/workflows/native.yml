@@ -1,0 +1,54 @@
+name: Native preview
+on:
+  push:
+    branches: [preview/native]
+permissions:
+  contents: read
+jobs:
+  build:
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: macos-15
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.1-${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install ${{ env.RUSTUP_TOOLCHAIN }} --profile minimal --no-self-update
+      - run: cargo build --release --locked --bin ludas
+      - name: Test relocated CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          if [ -f target/release/ludas.exe ]; then cp target/release/ludas.exe dist/; else cp target/release/ludas dist/; fi
+          cp NOTICE.txt MIT.txt Apache-2.0.txt AVISOS-TERCEIROS.txt dist/
+          cd dist
+          ./ludas --version
+          ./ludas new "test project"
+          cd "test project"
+          ../ludas check
+          ../ludas test
+          ../ludas run | tr -d '\r' | grep -x 170
+          cd ..
+          openssl dgst -sha256 ludas* > hashes.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ludas-${{ matrix.target }}
+          path: |
+            dist/ludas*
+            dist/*.txt
+          if-no-files-found: error
+          retention-days: 7

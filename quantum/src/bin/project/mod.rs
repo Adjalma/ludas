@@ -121,9 +121,14 @@ fn link_components(
     component: &str,
     feature: Option<&str>,
 ) -> Result<(), String> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join(component);
+    // Installed distributions keep their own runtime sources beside the CLI.
+    let executable = std::env::current_exe().map_err(|e| e.to_string())?;
+    let sdk = executable.parent().ok_or("Missing CLI directory")?.join("sdk");
+    let root = if sdk.join("SHA256SUMS").is_file() {
+        sdk.join(component)
+    } else {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(component)
+    };
     let name = format!("sentinela_{component}");
     let mut dir = root.join("target");
     let mut cargo = std::process::Command::new("cargo");
