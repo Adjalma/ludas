@@ -26,9 +26,15 @@ jobs:
           if ((Get-AuthenticodeSignature .\Code.exe).Status -ne 'Valid') { throw 'VS Code signature' }
           $opts=@('--user-data-dir=C:\ld\profile','--extensions-dir=C:\ld\extensions')
           .\bin\code.cmd @opts --version
-          .\bin\code.cmd @opts --install-extension $file
+          .\bin\code.cmd @opts --install-extension ludas.ludas --pre-release
           if ($LASTEXITCODE) {throw 'Installation'}
           $ext=(Get-ChildItem extensions -Directory -Filter 'ludas.ludas-0.15.4*')[0].FullName
+          if (!$ext) { throw 'Expected 0.15.4' }
+          tar -xf $file extension/native.js extension/windows.js extension/ludas-win32-x64.exe extension/extension.js extension/sources.json
+          foreach ($f in Get-ChildItem extension -File) {
+            if ((Get-FileHash $f.FullName).Hash -ne (Get-FileHash (Join-Path $ext $f.Name)).Hash) { throw "Unexpected package: $f" }
+          }
+          'Gallery payload matches the validated VSIX'
           $env:LD_EXT=$ext
           $env:LUDAS_RESULT='C:\ld\success.txt'
           mkdir 'demo folder' | Out-Null
