@@ -1,0 +1,37 @@
+{
+  "linux-x64": {
+    "target": "x86_64-unknown-linux-gnu",
+    "archives": {
+      "rustc": "11c38d8d8e935a7ad871227d51053eb7f8d0a9e3c998b6f500d7ad35eb4120d9",
+      "rust-std": "ceaa1fd4662ec04a1d3008f3d4bfe9f781773ae6e25eedb3419b348a72a9db40",
+      "cargo": "965d154ea193f8f446482b627bf636690923ea05acebc95a54ffc9545065ed96"
+    },
+    "binary": "104057070270fe9ea7ff87d116069e8a06d3d41d1d8339e52dd764546f5e5db7"
+  },
+  "darwin-x64": {
+    "target": "x86_64-apple-darwin",
+    "archives": {
+      "rustc": "22deb5e9172f6760d08f13ecb38e845dd37a4aaaccb4818c22b5a2ea795609d0",
+      "rust-std": "fc1eb9cee40d8bd0a1752330f23ac6e57c250e9cedc6345b52eba0da3a655eac",
+      "cargo": "5ac3d039762ac3cddde7a672f5627af8b2208f14a8076c70cc71e0c41dc01f46"
+    },
+    "binary": "0ccfce44898b6f335e224c7593025a328b75cd8d7a504cd74eaee12af3e871d6"
+  },
+  "darwin-arm64": {
+    "target": "aarch64-apple-darwin",
+    "archives": {
+      "rustc": "587b18cf659f0e559485c4cf37eae773bba70b416b6cb9d5a5ce54dcd128fd20",
+      "rust-std": "ef8d90d82e0b10592f1408c5626be69db3b2f84d08cd2ad972d86393eb63df99",
+      "cargo": "38746e6966b59952ef65d26ecf0a43739674c0f66e9864b0c326259c9ddbb4b7"
+    }
+  },
+  "win32-x64": {
+    "target": "x86_64-pc-windows-msvc",
+    "archives": {
+      "rustc": "a7b9a26622f73a766420dfda1537b9db46e8bb824f61cad5723e2084353bfc20",
+      "rust-std": "9c84d2c6d08edc061bb86653995dc371d15a2a698b6f7c2b2f05f8e4bc591dbb",
+      "cargo": "3c798b63cca76130374776b2d766aa54a12ce76f869b426e0e8eea333babf07c"
+    },
+    "binary": "4bcef3ba6196a3b60ebd653387c07f1be1a8bec9239a44dc57a6863bdc109b38"
+  }
+}

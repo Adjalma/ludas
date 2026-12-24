@@ -1,7 +1,7 @@
 name: Native preview
 on:
   push:
-    branches: [preview/native]
+    branches: [preview/native-tools]
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
             target: x86_64-pc-windows-msvc
           - os: macos-15-intel
             target: x86_64-apple-darwin
-          - os: macos-15
+          - os: macos-26
             target: aarch64-apple-darwin
     runs-on: ${{ matrix.os }}
     env:
@@ -44,6 +44,7 @@ jobs:
           ../ludas run | tr -d '\r' | grep -x 170
           cd ..
           openssl dgst -sha256 ludas* > hashes.txt
+      - run: node tests/setup.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ludas-${{ matrix.target }}
