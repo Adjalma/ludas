@@ -90,6 +90,7 @@ jobs:
           $mount='C:\testinput'
           mkdir $mount | Out-Null
           tar -xf .github/editor/ludas-0.15.4.vsix -C $mount
+          Copy-Item .github/editor/native.js "$mount\\extension\\native.js" -Force
           Copy-Item .github/editor/windows.js "$mount\extension\windows.js" -Force
           Copy-Item .github/editor/clean.js $mount
           Copy-Item (Get-Command node.exe).Source "$mount\node.exe"

@@ -42,16 +42,31 @@ async function probe(cwd, compiler, run=exec) {
     }
 }
 
-async function prepare({vscode, root, compiler, download, pt, run=exec, system}) {
+async function runtimeReady(system) {
+    try {
+        await fs.access(path.join(system,'vcruntime140.dll'));
+        return true;
+    } catch (error) {
+        if (error.code === 'ENOENT') return false;
+        throw error;
+    }
+}
+
+async function prepare({vscode, root, compiler, download, pt, run=exec, system, runtimeOnly=false}) {
+    if (runtimeOnly && await runtimeReady(system)) return;
+    if (!runtimeOnly && !compiler) throw Error('Missing rustc path');
+    const ready = folder => runtimeOnly ? runtimeReady(system) : probe(folder,compiler,run);
     const active = () => vscode.workspace.isTrusted &&
         vscode.workspace.getConfiguration('ludas').get('autoInstall');
     const folder = await fs.mkdtemp(path.join(root,'check-'));
     const msg = (en,br) => pt ? br : en;
     try {
         if (!active()) throw Error('Workspace Trust / ludas.autoInstall');
-        if (await probe(folder,compiler,run)) return;
+        if (await ready(folder)) return;
         const action = msg('Open Microsoft installer','Abrir instalador da Microsoft');
         const choice = await vscode.window.showInformationMessage(
+            runtimeOnly ? msg('The Microsoft C++ runtime is missing. Install C++ Build Tools and Windows SDK?',
+                'Falta o runtime do Microsoft C++. Instalar o Build Tools C++ e o Windows SDK?') :
             msg('LUDAS could not link a Windows program. Set up C++ Build Tools and the Windows SDK?',
                 'A LUDAS não conseguiu gerar um executável. Preparar o Build Tools C++ e o Windows SDK?'),
             {modal:true,detail:msg(
@@ -78,7 +93,7 @@ async function prepare({vscode, root, compiler, download, pt, run=exec, system})
             throw Error(msg('Microsoft setup failed','Falha na preparação da Microsoft') +
                 ' (' + e.code + ') ' + (e.stderr || e.code || ''));
         }
-        if (!await probe(folder,compiler,run)) throw Error(msg(
+        if (!await ready(folder)) throw Error(msg(
             'Check MSVC x64 and Windows SDK in Visual Studio Installer. Reload VS Code.',
             'Confira MSVC x64 e Windows SDK no Visual Studio Installer. Reabra o VS Code.'));
     } finally {
