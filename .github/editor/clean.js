@@ -45,7 +45,14 @@ async function main(){
   console.log('System runtime available');
   const dir=await native.install(root,path.join(__dirname,'extension'),require('./extension/package.json').ludasSourceHash,false);
   const compiler=path.join(dir,'tools/bin/rustc.exe');
-  const opts={env:{...process.env,RUSTC:compiler},cwd:dir,encoding:'utf8'};
+  // As in native.js, make the private rustc visible to the CLI and its children.
+  const env={...process.env,RUSTC:compiler,CARGO_HOME:path.join(dir,'cargo')};
+  for(const k of Object.keys(env)) if(k.toLowerCase()==='path')delete env[k];
+  env.PATH=path.dirname(compiler)+path.delimiter+process.env.PATH;
+  const opts={env,cwd:dir,encoding:'utf8'};
+  const resolved=cp.execFileSync('where.exe',['rustc.exe'],opts).trim();
+  assert.equal(resolved.toLowerCase(),compiler.toLowerCase());
+  console.log('Only private rustc found:',resolved);
   fs.writeFileSync(path.join(dir,'main.ludas'),'func main() { print(6 * 7); }');
   const cli=path.join(dir,'ludas.exe');
   const params={root,compiler,download,pt:false,vscode,run,system};
