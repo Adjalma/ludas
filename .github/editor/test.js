@@ -4,7 +4,7 @@ const fs = require('node:fs');
 exports.run = async () => {
   assert(vscode.workspace.isTrusted);
   const ext = vscode.extensions.getExtension('ludas.ludas');
-  assert.equal(ext.packageJSON.version,'0.15.4');
+  assert.equal(ext.packageJSON.version,'0.15.5');
   const uri = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri,'main.ludas');
   const doc = await vscode.workspace.openTextDocument(uri);
   await vscode.window.showTextDocument(doc);
