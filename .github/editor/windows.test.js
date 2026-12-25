@@ -77,3 +77,31 @@ test('PowerShell 7 paths stay in the parent, including on installation failure',
         else process.env[key]=before;
     }
 });
+
+test('fresh Windows requests the runtime before running the CLI and checks it again',async t=>{
+    const root = await fs.mkdtemp(path.join(require('node:os').tmpdir(),'LUDAS runtime '));
+    t.after(()=>fs.rm(root,{recursive:true,force:true}));
+    const dll=path.join(root,'vcruntime140.dll');
+    const events=[];
+    let agree=false;
+    const vscode={
+        workspace:{isTrusted:true,getConfiguration:()=>({get:()=>true})},
+        window:{showInformationMessage:async (text,opts,action)=>{
+            assert.match(text,/runtime/);
+            events.push('prompt');
+            return agree ? action : undefined;
+        }}
+    };
+    const params={root,system:root,pt:true,runtimeOnly:true,vscode,
+        download:async()=>events.push('download'),
+        run:async()=>{events.push('setup');}};
+    await assert.rejects(prepare(params),/adiada/);
+    assert.deepEqual(events,['prompt']);
+    agree=true;
+    await assert.rejects(prepare(params),/MSVC/);
+    params.run=async()=>{events.push('setup');await fs.writeFile(dll,'test')};
+    await prepare(params);
+    await prepare(params);
+    assert.deepEqual(events,['prompt','prompt','download','setup','prompt','download','setup']);
+    assert.deepEqual(await fs.readdir(root),['vcruntime140.dll']);
+});

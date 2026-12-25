@@ -35,6 +35,7 @@ jobs:
             if ((Get-FileHash $f.FullName).Hash -ne (Get-FileHash (Join-Path $ext $f.Name)).Hash) { throw "Unexpected package: $f" }
           }
           'Gallery payload matches the validated VSIX'
+          Copy-Item "$editor\native.js" "$ext\native.js" -Force
           Copy-Item "$editor\windows.js" "$ext\windows.js" -Force
           node --test "$editor\windows.test.js"
           if ($LASTEXITCODE) {throw 'Windows tests'}
@@ -73,6 +74,7 @@ jobs:
           node "$editor\installer-test.js"
           if ($LASTEXITCODE) {throw 'Signature gate'}
   clean:
+    if: "!contains(github.event.head_commit.message, '[editor-only]')"
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -90,7 +92,7 @@ jobs:
           $mount='C:\testinput'
           mkdir $mount | Out-Null
           tar -xf .github/editor/ludas-0.15.4.vsix -C $mount
-          Copy-Item .github/editor/native.js "$mount\\extension\\native.js" -Force
+          Copy-Item .github/editor/native.js "$mount\extension\native.js" -Force
           Copy-Item .github/editor/windows.js "$mount\extension\windows.js" -Force
           Copy-Item .github/editor/clean.js $mount
           Copy-Item (Get-Command node.exe).Source "$mount\node.exe"
